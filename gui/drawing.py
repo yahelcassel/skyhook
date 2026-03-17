@@ -40,11 +40,16 @@ def draw_box(ax, cx, cy, cz, w, h, d, color, alpha=0.85):
 
 
 def draw_disk(ax, cx, cy, cz, radius, color, n=24):
-    """Draw a filled horizontal disk (drone body)."""
+    """Draw a filled horizontal disk (drone body).
+
+    In our matplotlib mapping:  ax-x = world-x,  ax-y = world-z,  ax-z = world-y (up).
+    The caller passes (world_x, world_z, world_y).
+    A horizontal disk sweeps ax-x and ax-y, holding ax-z constant.
+    """
     theta = np.linspace(0, 2 * np.pi, n)
     xs = cx + radius * np.cos(theta)
-    zs = cz + radius * np.sin(theta)
-    ys = np.full_like(xs, cy)
+    ys = cy + radius * np.sin(theta)
+    zs = np.full_like(xs, cz)
     verts = [list(zip(xs, ys, zs))]
     ax.add_collection3d(Poly3DCollection(
         verts, alpha=0.85, facecolor=color, edgecolor=color, linewidth=0.5,
